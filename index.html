@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonne année, ma princesse</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171a4a;color:#fff6f9;font:18px/1.6 Georgia,serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+section{max-width:720px;margin:0 auto;padding:48px 20px}
+.accueil{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+h1{font-size:3rem;line-height:1.15;font-style:italic;color:#ff8fab}
+h2,#compte{color:#ffd166}
+button{font:inherit;cursor:pointer;background:#ff8fab;color:#171a4a;border:0;border-radius:40px;padding:12px 24px;margin:6px}
+#surprise{display:none}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.photos .cache{width:100%;aspect-ratio:3/4;margin:0;border-radius:12px}
+.photos img{display:none;width:100%;aspect-ratio:3/4;object-fit:cover;background:#fff;padding:8px;cursor:pointer}
+.photos p{display:none}
+.vue img,.vue p{display:block}
+.photos .vue .cache{display:none}
+video{width:100%;max-height:75vh;border-radius:12px;background:#000}
+#lettre{white-space:pre-line}
+#grand{display:none;position:fixed;inset:0;background:#000e;z-index:10;place-items:center;padding:16px}
+#grand img{max-width:100%;max-height:92vh}
+.coeur{position:fixed;top:-40px;pointer-events:none;z-index:6;animation:tombe 4s linear forwards}
+@keyframes tombe{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<canvas id="ciel"></canvas>
+
+<section class="accueil">
+  <h1>Pour ma princesse d’amour</h1>
+  <button id="ouvrir">Ouvre ta surprise 🎁</button>
+</section>
+
+<div id="surprise">
+  <section id="message">
+    <h1>Bonne année 2027</h1>
+    <p>Mon bb, c’est mon premier site web, et j’ai décidé de le créer pour toi parce que tu comptes pour moi bien plus que ça 🤗🤗</p>
+    <p id="compte"></p>
+  </section>
+  <section><h2>Nos souvenirs</h2><div class="photos" id="photos"></div></section>
+  <section><h2>Regarde ça</h2><video src="video2.mp4" controls playsinline></video></section>
+  <section><h2>Ma lettre</h2><button id="bl">Ouvrir 💌</button><p id="lettre"></p></section>
+  <section><h2>Pourquoi je t’aime</h2><button id="br">Une raison ❤️</button><p id="raison"></p></section>
+  <section><h2>Choisis ton cadeau</h2>
+    <button class="cadeau" data-m="Un long appel vidéo, rien que nous deux.">🎁 1</button>
+    <button class="cadeau" data-m="Un poème écrit pour toi.">🎁 2</button>
+    <button class="cadeau" data-m="Une soirée film à distance.">🎁 3</button>
+    <p id="gain"></p>
+  </section>
+  <section><h2>Tu restes avec moi en 2027 ?</h2>
+    <button class="oui">Oui 🥰</button><button class="oui">Évidemment 😍</button>
+    <p id="rep"></p>
+
+  </section><a href="https://wa.me/?text=Oui%2C%20je%20reste%20avec%20toi%20en%202027%20%E2%9D%A4%EF%B8%8F" style="color:#ffd166">Envoie-moi ta réponse en cliquant ici  bb💌</a>
+</div>
+
+<div id="grand"><img alt="Photo agrandie"></div>
+
+<script>
+const id = x => document.getElementById(x);
+
+// CHANGE TES TEXTES ICI
+const souvenirs = [
+  ["photo1.jpg", "Ici, tu me fais sourire."],
+  ["photos2.jpg", "Un moment que je n’oublierai jamais."],
+  ["photo3.png", "Tu es trop belle sur celle-ci."],
+  ["photo4.png", "J’ai hâte de revivre ça avec toi."]
+];
+const lettre = "Mon amour,\nmême loin, tu es avec moi chaque jour.\nBonne année !";
+const raisons = ["Ton sourire", "Ta voix", "Ta patience", "Tu crois en moi"];
+
+// Photos cachées avec commentaires
+souvenirs.forEach(([fichier, texte], i) => {
+  const carte = document.createElement('div');
+  carte.innerHTML = `<button class="cache">Souvenir ${i+1} 💝</button><img src="${fichier}" alt="Souvenir ${i+1}"><p>${texte}</p>`;
+  carte.querySelector('button').onclick = () => carte.className = 'vue';
+  carte.querySelector('img').onclick = () => {
+    id('grand').querySelector('img').src = fichier;
+    id('grand').style.display = 'grid';
+  };
+  id('photos').appendChild(carte);
+});
+id('grand').onclick = () => id('grand').style.display = 'none';
+
+// Feux d'artifice
+const ciel = id('ciel'), c = ciel.getContext('2d');
+let points = [];
+function taille(){ ciel.width = innerWidth; ciel.height = innerHeight; }
+taille();
+addEventListener('resize', taille);
+function feu(){
+  const x = Math.random()*ciel.width, y = Math.random()*ciel.height*0.6;
+  const couleur = ['#ff8fab','#ffd166','#8ecae6','#fff6f9'][Math.floor(Math.random()*4)];
+  for(let i=0;i<60;i++){
+    points.push({x, y, dx:Math.cos(a)*v, dy:Math.sin(a)*v, vie:70, couleur});
+  }
+}
+function anime(){
+  c.clearRect(0,0,ciel.width,ciel.height);
+  points = points.filter(p => p.vie > 0);
+  for(const p of points){
+    p.x += p.dx; p.y += p.dy; p.dy += 0.04; p.vie--;
+    c.globalAlpha = p.vie/70;
+    c.fillStyle = p.couleur;
+    c.fillRect(p.x, p.y, 3, 3);
+  }
+  requestAnimationFrame(anime);
+}
+anime();
+
+id('ouvrir').onclick = () => {
+  id('surprise').style.display = 'block';
+  id('message').scrollIntoView({behavior:'smooth'});
+  for(let i=0;i<10;i++) setTimeout(feu, i*400);
+};
+
+// Compte à rebours
+function compte(){
+  const s = Math.floor((new Date(2027,0,1) - new Date())/1000);
+  id('compte').textContent = s > 0
+    ? `Plus que ${Math.floor(s/86400)} j ${Math.floor(s/3600)%24} h ${Math.floor(s/60)%60} min ${s%60} s`
+    : 'Nous y sommes ! ❤️';
+}
+compte();
+setInterval(compte, 1000);
+
+// Lettre, raisons, cadeaux, cœurs
+id('bl').onclick = e => {
+  e.target.disabled = true;
+  let i = 0;
+  const t = setInterval(() => {
+    id('lettre').textContent = lettre.slice(0, ++i);
+    if(i >= lettre.length) clearInterval(t);
+  }, 60);
+};
+let n = 0;
+id('br').onclick = () => id('raison').textContent = raisons[n++ % raisons.length];
+document.querySelectorAll('.cadeau').forEach(b => b.onclick = () => id('gain').textContent = b.dataset.m);
+function coeurs(){
+  for(let i=0;i<40;i++) setTimeout(() => {
+    const s = document.createElement('span');
+    s.className = 'coeur';
+    s.textContent = '💖';
+    s.style.left = Math.random()*95 + 'vw';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 4000);
+  }, i*80);
+}
+document.querySelectorAll('.oui').forEach(b => b.onclick = () => {
+  id('rep').textContent = "Je t’aime ❤️";
+  coeurs();
+});
+</script>
+</body>
+</html>
